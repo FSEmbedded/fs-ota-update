@@ -161,13 +161,33 @@
       "type": "button",
       "text": "Generate Certificates",
       "requires": ["inputOrganisationName", "inputCertificateExpiryDays"],
-      "action": {
+      "action": [
+      {
         "type": "runTasks",
         "tasks":
         {
           "args": "python3 ./fs-ota-updater.py --generateCertificates org={{inputOrganisationName}} days={{inputCertificateExpiryDays}}"
         }
-      }
+      },
+      {
+        "type": "runTasks",
+        "tasks": {
+            "mode": "parsed",
+            "args": "python3 ./fs-ota-updater.py --availableCerts",
+            "outputs":
+              {
+                "target": "certSelect",
+                "widget": "select-options",
+                "mode": "set",
+                "parser": {
+                  "pattern": "^(?<value>.*)$",
+                  "labelGroup": "value",
+                  "valueGroup": "value"
+                  }
+              }
+            }
+        }
+      ]
     },
     {
       "type": "h2",
@@ -271,13 +291,15 @@
       "text": "Select an RAUC update bundle and upload it to the Hawkbit server."
     },
     {
-      "type": "selectbox",
+      "type": "textbox",
       "id": "bundleSelect",
       "label": {
         "text": "Select RAUC update bundle:",
         "position": "top"
       },
-      "options": []
+      "fileDialog": {
+        "enabled": true
+      }
     },
     {
       "type": "button",
